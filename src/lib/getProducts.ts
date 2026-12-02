@@ -101,11 +101,16 @@ function formatarUrlImagem(url: string): string {
   return limpa;
 }
 
-function mapearProdutoRaw(p: any, index: number = 0): Produto {
+function mapearProdutoRaw(p: any, index: number = 0, prefixoId: string = ""): Produto {
   const rawNome = p.nome || p.Nome || p.titulo || p.Titulo || p.produto || p.Produto || "Camisa";
-  const rawId = p.id || p.ID || p.Id || String(index + 1);
+  const baseId = p.id || p.ID || p.Id || String(index + 1);
+  const rawId = prefixoId ? `${prefixoId}-${baseId}` : String(baseId);
   const rawCategoria = (p.categoria || p.Categoria || "torcedor").toLowerCase();
-  const slug = p.slug || normalizarSlug(`${rawNome}-${rawCategoria}-${rawId}`);
+  const slug = p.slug
+    ? prefixoId
+      ? normalizarSlug(`${p.slug}-${prefixoId}`)
+      : p.slug
+    : normalizarSlug(`${rawNome}-${rawCategoria}-${rawId}`);
 
   // Categoria refinada (detecta retro e infantil se vier no nome/id)
   let catFinal: "torcedor" | "jogador" | "retro" | "infantil" = "torcedor";
@@ -234,31 +239,59 @@ function mapearProdutoRaw(p: any, index: number = 0): Produto {
   };
 }
 
+async function carregarPlanilhaCsv(url: string, abaIndex: number): Promise<Produto[] | null> {
+  try {
+    const res = await fetch(url, {
+      cache: "force-cache",
+      next: { revalidate: 30 },
+    });
+    if (!res.ok) {
+      console.warn(`Falha HTTP (${res.status}) ao ler planilha ${abaIndex + 1}.`);
+      return null;
+    }
+
+    const csv = await res.text();
+    const parsed = Papa.parse<any>(csv, {
+      header: true,
+      skipEmptyLines: "greedy",
+      transformHeader: (h) => h.replace(/^\uFEFF/, "").trim(),
+    });
+
+    if (!parsed.data || parsed.data.length === 0) {
+      return [];
+    }
+
+    const prefixoId = abaIndex > 0 ? `f${abaIndex + 1}` : "";
+    return parsed.data
+      .map((row, idx) => mapearProdutoRaw(row, idx, prefixoId))
+      .filter((p) => p.ativo);
+  } catch (e) {
+    console.warn(`Falha ao ler planilha online ${abaIndex + 1}:`, e);
+    return null;
+  }
+}
+
 async function carregarProdutosDaFonte(): Promise<Produto[]> {
-  // Se houver URL da planilha configurada, tenta buscar o CSV
-  if (lojaConfig.planilhaCsvUrl && lojaConfig.planilhaCsvUrl.trim() !== "") {
-    try {
-      const res = await fetch(lojaConfig.planilhaCsvUrl, {
-        cache: "force-cache",
-        next: { revalidate: 30 },
-      });
-      if (res.ok) {
-        const csv = await res.text();
-        const parsed = Papa.parse<any>(csv, {
-          header: true,
-          skipEmptyLines: "greedy",
-          transformHeader: (h) => h.replace(/^\uFEFF/, "").trim(),
-        });
-        if (parsed.data && parsed.data.length > 0) {
-          const produtos = parsed.data
-            .map(mapearProdutoRaw)
-            .filter((p) => p.ativo);
-          ultimoCatalogoValido = produtos;
-          return produtos;
-        }
+  const urls = [
+    lojaConfig.planilhaCsvUrl,
+    ...(lojaConfig.planilhasExtrasCsvUrls || []),
+  ]
+    .map((u) => u?.trim())
+    .filter((u): u is string => Boolean(u));
+
+  // Se houver URL(s) da planilha configurada(s), tenta buscar os CSVs em paralelo
+  if (urls.length > 0) {
+    const resultados = await Promise.all(
+      urls.map((url, idx) => carregarPlanilhaCsv(url, idx))
+    );
+
+    const abasValidas = resultados.filter((r): r is Produto[] => r !== null);
+    if (abasValidas.length > 0) {
+      const produtos = abasValidas.flat();
+      if (produtos.length > 0) {
+        ultimoCatalogoValido = produtos;
+        return produtos;
       }
-    } catch (e) {
-      console.warn("Falha ao ler planilha online, usando dados locais:", e);
     }
   }
 
@@ -268,7 +301,7 @@ async function carregarProdutosDaFonte(): Promise<Produto[]> {
 
   // Fallback para products.json local
   return (localProductsRaw as any[])
-    .map(mapearProdutoRaw)
+    .map((row, idx) => mapearProdutoRaw(row, idx))
     .filter((p) => p.ativo);
 }
 

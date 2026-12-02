@@ -24,5 +24,11 @@ export const lojaConfig = {
   ],
   prazoEntrega: "Pronta Entrega: entrega em até 24h na cidade e regiões vizinhas. Encomendas: 10 a 20 dias úteis.",
   // Se quiser sincronizar com o Google Sheets, coloque a URL CSV publicada aqui:
+  // Fornecedor wb
   planilhaCsvUrl: "https://docs.google.com/spreadsheets/d/e/2PACX-1vREBfk-2E9l-avkdUf4ml6lm4eIcO4znFr03A9DhS2AaD9-poflYFAuFmW24xvUqC8pZtUmMso3ZVhH/pub?gid=788698414&single=true&output=csv",
+  // Abas extras da mesma planilha (ou outros fornecedores com as mesmas colunas):
+  planilhasExtrasCsvUrls: [
+    // Fornecedor vet
+    "https://docs.google.com/spreadsheets/d/e/2PACX-1vREBfk-2E9l-avkdUf4ml6lm4eIcO4znFr03A9DhS2AaD9-poflYFAuFmW24xvUqC8pZtUmMso3ZVhH/pub?gid=1720972392&single=true&output=csv",
+  ],
 };
