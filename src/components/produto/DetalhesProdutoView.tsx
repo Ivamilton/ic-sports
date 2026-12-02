@@ -60,9 +60,11 @@ export function DetalhesProdutoView({ produto, relacionados }: DetalhesProdutoVi
         <div className="space-y-6">
           {/* Breadcrumbs e Badges */}
           <div className="flex flex-wrap items-center gap-2">
-            <span className="px-2.5 py-1 bg-[#F5F5F5] text-[#0A0A0A] font-bold text-xs uppercase tracking-wider rounded-md">
-              {produto.liga}
-            </span>
+            {produto.liga && (
+              <span className="px-2.5 py-1 bg-[#F5F5F5] text-[#0A0A0A] font-bold text-xs uppercase tracking-wider rounded-md">
+                {produto.liga}
+              </span>
+            )}
             <span className="px-2.5 py-1 bg-[#0A0A0A] text-white font-bold text-xs uppercase tracking-wider rounded-md">
               Versão {produto.categoria}
             </span>

@@ -1,12 +1,12 @@
 import Link from "next/link";
 
-const ligas = [
+const ligas: { nome: string; filtro?: string; slug: string; pais: string; logo: string }[] = [
   { nome: "Brasileirão Série A", slug: "brasileirao", pais: "Brasil", logo: "/ligas/brasileirao.svg" },
   { nome: "Premier League", slug: "premier-league", pais: "Inglaterra", logo: "/ligas/premier-league.svg" },
   { nome: "La Liga", slug: "la-liga", pais: "Espanha", logo: "/ligas/la-liga.svg" },
   { nome: "Champions League", slug: "champions-league", pais: "Europa", logo: "/ligas/champions-league.svg" },
   { nome: "Ligue 1", slug: "ligue-1", pais: "França", logo: "/ligas/ligue-1.svg" },
-  { nome: "Seleções Mundiais", slug: "selecoes", pais: "Mundo", logo: "/ligas/selecoes.svg" },
+  { nome: "Seleções Mundiais", filtro: "Seleções", slug: "selecoes", pais: "Mundo", logo: "/ligas/selecoes.svg" },
 ];
 
 export function SecaoLigas() {
@@ -26,7 +26,7 @@ export function SecaoLigas() {
           {ligas.map((liga) => (
             <Link
               key={liga.slug}
-              href={`/camisas?liga=${encodeURIComponent(liga.nome)}`}
+              href={`/camisas?liga=${encodeURIComponent(liga.filtro ?? liga.nome)}`}
               className="group p-5 rounded-2xl bg-[#F5F5F5] hover:bg-[#0A0A0A] hover:text-white border border-[#E5E5E5] flex flex-col items-center justify-between transition-all duration-300 hover:shadow-lg text-center"
             >
               <div className="mx-auto mb-3 h-20 w-full rounded-xl bg-white flex items-center justify-center px-3 shadow-xs">

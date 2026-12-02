@@ -46,13 +46,15 @@ export function CatalogoView({ produtosIniciais }: CatalogoViewProps) {
     const ligasSet = new Set<string>();
 
     produtosIniciais.forEach((p) => {
-      if (p.time) timesSet.add(p.time);
-      if (p.liga) ligasSet.add(p.liga);
+      const time = p.time?.trim();
+      const liga = p.liga?.trim();
+      if (time) timesSet.add(time);
+      if (liga) ligasSet.add(liga);
     });
 
     return {
-      timesDisponiveis: Array.from(timesSet).sort(),
-      ligasDisponiveis: Array.from(ligasSet).sort(),
+      timesDisponiveis: Array.from(timesSet).sort((a, b) => a.localeCompare(b, "pt-BR")),
+      ligasDisponiveis: Array.from(ligasSet).sort((a, b) => a.localeCompare(b, "pt-BR")),
     };
   }, [produtosIniciais]);
 
@@ -102,7 +104,14 @@ export function CatalogoView({ produtosIniciais }: CatalogoViewProps) {
 
     // Filtro Liga
     if (filtros.liga !== "todas") {
-      lista = lista.filter((p) => p.liga.toLowerCase() === filtros.liga.toLowerCase());
+      const ligaFiltroNorm = normalizarTexto(filtros.liga.trim());
+      lista = lista.filter((p) => {
+        const ligaProdNorm = normalizarTexto(p.liga.trim());
+        if (ligaFiltroNorm === "selecoes mundiais") {
+          return ligaProdNorm === "selecoes" || ligaProdNorm === "selecoes mundiais";
+        }
+        return ligaProdNorm === ligaFiltroNorm;
+      });
     }
 
     // Filtro Time

@@ -196,7 +196,7 @@ function mapearProdutoRaw(p: any, index: number = 0, prefixoId: string = ""): Pr
       : [];
 
   const rawTime = p.time || p.Time || p.clube || p.Clube || rawNome.split(" ")[1] || "Geral";
-  const rawLiga = p.liga || p.Liga || "Futebol";
+  const rawLiga = String(p.liga || p.Liga || "").trim();
   const ligaNorm = rawLiga.toLowerCase();
   const timeNorm = rawTime.toLowerCase();
 
@@ -329,7 +329,7 @@ async function carregarProdutosDaFonte(): Promise<Produto[]> {
 
 export const getProdutos = unstable_cache(
   carregarProdutosDaFonte,
-  ["ic-sports-produtos-v2"],
+  ["ic-sports-produtos-v3"],
   { revalidate: 30 }
 );
 

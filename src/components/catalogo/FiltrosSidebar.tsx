@@ -96,7 +96,7 @@ export function FiltrosSidebar({
         <span className="text-xs font-black uppercase tracking-wider text-[#0A0A0A] block">
           Campeonato / Liga
         </span>
-        <div className="space-y-1 text-xs font-semibold max-h-48 overflow-y-auto pr-1">
+        <div className="space-y-1 text-xs font-semibold max-h-80 overflow-y-auto pr-1">
           <button
             type="button"
             onClick={() => onChangeFiltro("liga", "todas")}

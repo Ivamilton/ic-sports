@@ -169,7 +169,9 @@ export function Header() {
                         />
                         <div className="min-w-0">
                           <p className="text-xs font-bold text-[#0A0A0A] truncate">{produto.nome}</p>
-                          <p className="text-[11px] text-[#737373] truncate">{produto.time} · {produto.liga}</p>
+                          <p className="text-[11px] text-[#737373] truncate">
+                            {produto.liga ? `${produto.time} · ${produto.liga}` : produto.time}
+                          </p>
                         </div>
                       </Link>
                     ))
