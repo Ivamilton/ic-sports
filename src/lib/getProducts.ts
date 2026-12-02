@@ -77,13 +77,35 @@ function parseEstoquePorTamanho(str: string, tamanhosPadrao: string[] = ["P", "M
 }
 
 function parsePrecoNum(val: unknown): number {
-  if (typeof val === "number") return val;
+  if (typeof val === "number") return isNaN(val) ? 0 : val;
   if (!val || typeof val !== "string") return 0;
-  const limpo = val
-    .replace(/R\$\s?/gi, "")
-    .replace(/\s+/g, "")
-    .replace(".", "")
-    .replace(",", ".");
+
+  let limpo = val.replace(/R\$\s?/gi, "").replace(/\s+/g, "").trim();
+  if (!limpo) return 0;
+
+  const temPonto = limpo.includes(".");
+  const temVirgula = limpo.includes(",");
+
+  if (temPonto && temVirgula) {
+    // Ex: "1.299,90" (BR) vs "1,299.90" (US)
+    if (limpo.lastIndexOf(",") > limpo.lastIndexOf(".")) {
+      limpo = limpo.replace(/\./g, "").replace(",", ".");
+    } else {
+      limpo = limpo.replace(/,/g, "");
+    }
+  } else if (temVirgula) {
+    // Ex: "187,90"
+    limpo = limpo.replace(",", ".");
+  } else if (temPonto) {
+    // Ex: "187.90" (decimal) vs "1.200" ou "1.000.000" (milhar)
+    const partes = limpo.split(".");
+    if (partes.length > 2) {
+      limpo = limpo.replace(/\./g, "");
+    } else if (partes[1]?.length === 3 && partes[0] !== "0") {
+      limpo = limpo.replace(".", "");
+    }
+  }
+
   const n = parseFloat(limpo);
   return isNaN(n) ? 0 : n;
 }
