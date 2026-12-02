@@ -32,7 +32,7 @@ export function Depoimentos() {
                 </div>
 
                 <p className="text-xs text-[#333333] italic leading-relaxed">
-                  "{dep.comentario}"
+                  &ldquo;{dep.comentario}&rdquo;
                 </p>
               </div>
 

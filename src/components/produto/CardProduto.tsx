@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import Link from "next/link";
 import Image from "next/image";
 import { ShoppingBag, X } from "lucide-react";
@@ -19,13 +19,12 @@ export function CardProduto({ produto, prioridade = false }: CardProdutoProps) {
   const { adicionarAoCarrinho } = useCart();
   const imagemPrincipal = produto.imagens[0] || "/placeholder-shirt.svg";
   const [escolhendoTamanho, setEscolhendoTamanho] = useState(false);
-  const [imagemCarregada, setImagemCarregada] = useState(false);
-  const [imagemExibida, setImagemExibida] = useState(imagemPrincipal);
+  const [imagemComErro, setImagemComErro] = useState<string | null>(null);
+  const [imagemCarregadaUrl, setImagemCarregadaUrl] = useState<string | null>(null);
 
-  useEffect(() => {
-    setImagemExibida(imagemPrincipal);
-    setImagemCarregada(false);
-  }, [imagemPrincipal]);
+  const imagemExibida =
+    imagemComErro === imagemPrincipal ? "/placeholder-shirt.svg" : imagemPrincipal;
+  const imagemCarregada = imagemCarregadaUrl === imagemExibida;
 
   const isEsgotado = produto.totalEstoque <= 0;
   const precoAtual = produto.preco_promocional || produto.preco;
@@ -54,10 +53,10 @@ export function CardProduto({ produto, prioridade = false }: CardProdutoProps) {
             loading={prioridade ? "eager" : "lazy"}
             sizes="(max-width: 640px) 50vw, (max-width: 1024px) 33vw, 25vw"
             priority={prioridade}
-            onLoad={() => setImagemCarregada(true)}
+            onLoad={() => setImagemCarregadaUrl(imagemExibida)}
             onError={() => {
-              setImagemExibida("/placeholder-shirt.svg");
-              setImagemCarregada(true);
+              setImagemComErro(imagemPrincipal);
+              setImagemCarregadaUrl("/placeholder-shirt.svg");
             }}
             className={`object-contain p-2 transition-all duration-300 ease-out group-hover:scale-[1.04] ${
               imagemCarregada ? "opacity-100" : "opacity-0"

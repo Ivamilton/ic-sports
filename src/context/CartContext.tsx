@@ -46,19 +46,23 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
 
   // Carrega do LocalStorage na montagem no cliente
   useEffect(() => {
-    try {
-      const salvo = localStorage.getItem(STORAGE_KEY);
-      if (salvo) {
-        const parsed = JSON.parse(salvo);
-        if (Array.isArray(parsed)) {
-          setItens(parsed);
+    const timer = window.setTimeout(() => {
+      try {
+        const salvo = localStorage.getItem(STORAGE_KEY);
+        if (salvo) {
+          const parsed = JSON.parse(salvo);
+          if (Array.isArray(parsed)) {
+            setItens(parsed);
+          }
         }
+      } catch (e) {
+        console.error("Erro ao carregar carrinho do LocalStorage:", e);
+      } finally {
+        setHidratado(true);
       }
-    } catch (e) {
-      console.error("Erro ao carregar carrinho do LocalStorage:", e);
-    } finally {
-      setHidratado(true);
-    }
+    }, 0);
+
+    return () => window.clearTimeout(timer);
   }, []);
 
   // Salva no LocalStorage sempre que itens mudarem

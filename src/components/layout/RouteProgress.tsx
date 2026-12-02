@@ -10,20 +10,25 @@ export function RouteProgress() {
   const [ativo, setAtivo] = useState(false);
 
   useEffect(() => {
-    setAtivo(true);
-    setProgresso(18);
+    let timer4: number | undefined;
+    const timer0 = window.setTimeout(() => {
+      setAtivo(true);
+      setProgresso(18);
+    }, 0);
 
     const timer1 = window.setTimeout(() => setProgresso(72), 90);
     const timer2 = window.setTimeout(() => setProgresso(92), 220);
     const timer3 = window.setTimeout(() => {
       setProgresso(100);
-      window.setTimeout(() => setAtivo(false), 160);
+      timer4 = window.setTimeout(() => setAtivo(false), 160);
     }, 420);
 
     return () => {
+      window.clearTimeout(timer0);
       window.clearTimeout(timer1);
       window.clearTimeout(timer2);
       window.clearTimeout(timer3);
+      if (timer4 !== undefined) window.clearTimeout(timer4);
     };
   }, [pathname, searchParams]);
 

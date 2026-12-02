@@ -208,7 +208,7 @@ export function CatalogoView({ produtosIniciais }: CatalogoViewProps) {
       {/* Grid com Sidebar de Filtros no Desktop */}
       <div className="grid grid-cols-1 lg:grid-cols-4 gap-8 items-start">
         {/* Sidebar Desktop */}
-        <div className="hidden lg:block lg:col-span-1 sticky top-28">
+        <div className="hidden lg:block lg:col-span-1 sticky top-24">
           <FiltrosSidebar
             filtros={filtros}
             onChangeFiltro={handleChangeFiltro}

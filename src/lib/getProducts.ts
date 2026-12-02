@@ -123,15 +123,27 @@ function formatarUrlImagem(url: string): string {
   return limpa;
 }
 
-function mapearProdutoRaw(p: any, index: number = 0, prefixoId: string = ""): Produto {
-  const rawNome = p.nome || p.Nome || p.titulo || p.Titulo || p.produto || p.Produto || "Camisa";
-  const baseId = p.id || p.ID || p.Id || String(index + 1);
+type RawProdutoRow = Record<string, unknown>;
+
+function lerCampoTexto(p: RawProdutoRow, ...chaves: string[]): string {
+  for (const chave of chaves) {
+    const valor = p[chave];
+    if (typeof valor === "string" && valor.trim() !== "") return valor;
+    if (typeof valor === "number" && !isNaN(valor)) return String(valor);
+  }
+  return "";
+}
+
+function mapearProdutoRaw(p: RawProdutoRow, index: number = 0, prefixoId: string = ""): Produto {
+  const rawNome = lerCampoTexto(p, "nome", "Nome", "titulo", "Titulo", "produto", "Produto") || "Camisa";
+  const baseId = lerCampoTexto(p, "id", "ID", "Id") || String(index + 1);
   const rawId = prefixoId ? `${prefixoId}-${baseId}` : String(baseId);
-  const rawCategoria = (p.categoria || p.Categoria || "torcedor").toLowerCase();
-  const slug = p.slug
+  const rawCategoria = (lerCampoTexto(p, "categoria", "Categoria") || "torcedor").toLowerCase();
+  const rawSlug = lerCampoTexto(p, "slug");
+  const slug = rawSlug
     ? prefixoId
-      ? normalizarSlug(`${p.slug}-${prefixoId}`)
-      : p.slug
+      ? normalizarSlug(`${rawSlug}-${prefixoId}`)
+      : rawSlug
     : normalizarSlug(`${rawNome}-${rawCategoria}-${rawId}`);
 
   // Categoria refinada (detecta retro e infantil se vier no nome/id)
@@ -147,20 +159,20 @@ function mapearProdutoRaw(p: any, index: number = 0, prefixoId: string = ""): Pr
   }
 
   // Tamanhos
-  const rawTamanhos = p.tamanhos_disponiveis || p.tamanhos || p.Tamanhos;
-  const tamanhos = typeof rawTamanhos === "string" && rawTamanhos.trim() !== ""
+  const rawTamanhos = lerCampoTexto(p, "tamanhos_disponiveis", "tamanhos", "Tamanhos");
+  const tamanhos = rawTamanhos.trim() !== ""
     ? rawTamanhos.split(",").map((s: string) => s.trim().toUpperCase()).filter(Boolean)
     : catFinal === "infantil"
       ? ["4", "6", "8", "10", "12", "14"]
       : ["P", "M", "G", "GG", "2GG"];
 
   // Preço
-  const rawPreco = p.preco || p.Preco || p.Preço || p.valor || p.Valor;
+  const rawPreco = p.preco ?? p.Preco ?? p.Preço ?? p.valor ?? p.Valor;
   const precoInformado = parsePrecoNum(rawPreco);
   const temPrecoPreenchido = precoInformado > 0;
 
   // Estoque
-  const rawEstoque = p.quantidade_em_estoque_por_tamanho || p.estoque || p.Estoque;
+  const rawEstoque = p.quantidade_em_estoque_por_tamanho ?? p.estoque ?? p.Estoque;
   const temEstoquePreenchido =
     typeof rawEstoque === "string" &&
     rawEstoque.trim() !== "" &&
@@ -177,9 +189,14 @@ function mapearProdutoRaw(p: any, index: number = 0, prefixoId: string = ""): Pr
     const parsed = parseEstoquePorTamanho(rawEstoque, tamanhos);
     mapaEstoque = parsed.mapa;
     totalEstoque = parsed.total;
-  } else if (rawEstoque && typeof rawEstoque === "object") {
-    mapaEstoque = rawEstoque;
-    totalEstoque = Object.values(mapaEstoque).reduce((a: number, b: any) => a + Number(b || 0), 0);
+  } else if (rawEstoque && typeof rawEstoque === "object" && !Array.isArray(rawEstoque)) {
+    const estoqueObj = rawEstoque as Record<string, unknown>;
+    for (const [tam, qtd] of Object.entries(estoqueObj)) {
+      const n = Number(qtd || 0);
+      const qtdValida = isNaN(n) ? 0 : n;
+      mapaEstoque[tam] = qtdValida;
+      totalEstoque += qtdValida;
+    }
   } else if (temPrecoPreenchido) {
     for (const t of tamanhos) {
       mapaEstoque[t] = 3;
@@ -188,15 +205,15 @@ function mapearProdutoRaw(p: any, index: number = 0, prefixoId: string = ""): Pr
   }
 
   // Imagens (suporta separador | ou ,)
-  const rawImagens = p.imagens || p.Imagens || p.imagem || p.Imagem || p.foto || p.Foto || p.fotos || p.Fotos || p.link || p.Link;
+  const rawImagens = p.imagens ?? p.Imagens ?? p.imagem ?? p.Imagem ?? p.foto ?? p.Foto ?? p.fotos ?? p.Fotos ?? p.link ?? p.Link;
   const imagensArr = typeof rawImagens === "string"
     ? rawImagens.split(/[|,]/).map(formatarUrlImagem).filter(Boolean)
     : Array.isArray(rawImagens)
-      ? rawImagens.map(formatarUrlImagem).filter(Boolean)
+      ? rawImagens.filter((item): item is string => typeof item === "string").map(formatarUrlImagem).filter(Boolean)
       : [];
 
-  const rawTime = p.time || p.Time || p.clube || p.Clube || rawNome.split(" ")[1] || "Geral";
-  const rawLiga = String(p.liga || p.Liga || "").trim();
+  const rawTime = lerCampoTexto(p, "time", "Time", "clube", "Clube") || rawNome.split(" ")[1] || "Geral";
+  const rawLiga = lerCampoTexto(p, "liga", "Liga").trim();
   const ligaNorm = rawLiga.toLowerCase();
   const timeNorm = rawTime.toLowerCase();
 
@@ -221,11 +238,11 @@ function mapearProdutoRaw(p: any, index: number = 0, prefixoId: string = ""): Pr
     else preco = 189.90;
   }
 
-  const rawPrecoPromocional = p.preco_promocional || p.PrecoPromocional || p.promocao || p.desconto;
+  const rawPrecoPromocional = p.preco_promocional ?? p.PrecoPromocional ?? p.promocao ?? p.desconto;
   const precoPromocional = rawPrecoPromocional ? parsePrecoNum(rawPrecoPromocional) : undefined;
 
-  const rawDescricao = p["descrição"] || p["Descrição"] || p.descricao || p.Descricao;
-  const descricao = rawDescricao && rawDescricao.trim() !== ""
+  const rawDescricao = lerCampoTexto(p, "descrição", "Descrição", "descricao", "Descricao");
+  const descricao = rawDescricao.trim() !== ""
     ? rawDescricao.trim()
     : `Camisa oficial ${rawNome} confeccionada com tecido respirável de alta tecnologia, costuras reforçadas e excelente caimento para torcer e jogar.`;
 
@@ -247,7 +264,7 @@ function mapearProdutoRaw(p: any, index: number = 0, prefixoId: string = ""): Pr
     time: rawTime,
     liga: rawLiga,
     categoria: catFinal,
-    temporada: p.temporada || p.Temporada || "2024/25",
+    temporada: lerCampoTexto(p, "temporada", "Temporada") || "2024/25",
     preco,
     preco_promocional: precoPromocional && precoPromocional > 0 ? precoPromocional : undefined,
     tamanhos_disponiveis: tamanhos,
@@ -273,7 +290,7 @@ async function carregarPlanilhaCsv(url: string, abaIndex: number): Promise<Produ
     }
 
     const csv = await res.text();
-    const parsed = Papa.parse<any>(csv, {
+    const parsed = Papa.parse<RawProdutoRow>(csv, {
       header: true,
       skipEmptyLines: "greedy",
       transformHeader: (h) => h.replace(/^\uFEFF/, "").trim(),
@@ -322,7 +339,7 @@ async function carregarProdutosDaFonte(): Promise<Produto[]> {
   }
 
   // Fallback para products.json local
-  return (localProductsRaw as any[])
+  return (localProductsRaw as RawProdutoRow[])
     .map((row, idx) => mapearProdutoRaw(row, idx))
     .filter((p) => p.ativo);
 }

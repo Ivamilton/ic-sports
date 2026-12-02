@@ -51,7 +51,7 @@ export function FiltrosSidebar({
     filtros.faixaPreco !== "todas";
 
   return (
-    <aside className="w-full space-y-6 bg-white p-6 rounded-2xl border border-[#E5E5E5] shadow-xs">
+    <aside className="w-full space-y-6 bg-white p-6 rounded-2xl border border-[#E5E5E5] shadow-xs lg:max-h-[calc(100vh-7rem)] lg:overflow-y-auto lg:overscroll-contain">
       <div className="flex items-center justify-between border-b border-[#E5E5E5] pb-4">
         <h3 className="font-athletic text-2xl font-black uppercase tracking-wider text-[#0A0A0A]">
           Filtros
@@ -96,7 +96,7 @@ export function FiltrosSidebar({
         <span className="text-xs font-black uppercase tracking-wider text-[#0A0A0A] block">
           Campeonato / Liga
         </span>
-        <div className="space-y-1 text-xs font-semibold max-h-80 overflow-y-auto pr-1">
+        <div className="space-y-1 text-xs font-semibold max-h-56 overflow-y-auto pr-1">
           <button
             type="button"
             onClick={() => onChangeFiltro("liga", "todas")}

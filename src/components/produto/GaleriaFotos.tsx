@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import Image from "next/image";
 
 interface GaleriaFotosProps {
@@ -10,16 +10,14 @@ interface GaleriaFotosProps {
 
 export function GaleriaFotos({ imagens, nome }: GaleriaFotosProps) {
   const [imagemAtiva, setImagemAtiva] = useState(0);
-  const [imagemCarregada, setImagemCarregada] = useState(false);
-  const [imagemExibida, setImagemExibida] = useState("");
+  const [imagemComErro, setImagemComErro] = useState<string | null>(null);
+  const [imagemCarregadaUrl, setImagemCarregadaUrl] = useState<string | null>(null);
 
   const fotos = imagens.length > 0 ? imagens : ["/placeholder-shirt.svg"];
   const imagemAtual = fotos[imagemAtiva] || fotos[0];
-
-  useEffect(() => {
-    setImagemExibida(imagemAtual);
-    setImagemCarregada(false);
-  }, [imagemAtual]);
+  const imagemExibida =
+    imagemComErro === imagemAtual ? "/placeholder-shirt.svg" : imagemAtual;
+  const imagemCarregada = imagemCarregadaUrl === imagemExibida;
 
   return (
     <div className="flex flex-col gap-4">
@@ -29,16 +27,16 @@ export function GaleriaFotos({ imagens, nome }: GaleriaFotosProps) {
           <div className="skeleton absolute inset-4 rounded-xl" aria-hidden="true" />
         )}
         <Image
-          src={imagemExibida || imagemAtual}
+          src={imagemExibida}
           alt={`${nome} - Foto ${imagemAtiva + 1}`}
           fill
           priority
           sizes="(max-width: 768px) 100vw, 50vw"
           loading="eager"
-          onLoad={() => setImagemCarregada(true)}
+          onLoad={() => setImagemCarregadaUrl(imagemExibida)}
           onError={() => {
-            setImagemExibida("/placeholder-shirt.svg");
-            setImagemCarregada(true);
+            setImagemComErro(imagemAtual);
+            setImagemCarregadaUrl("/placeholder-shirt.svg");
           }}
           className={`object-contain p-4 transition-all duration-300 ${
             imagemCarregada ? "opacity-100" : "opacity-0"
@@ -53,10 +51,7 @@ export function GaleriaFotos({ imagens, nome }: GaleriaFotosProps) {
             <button
               key={idx}
               type="button"
-              onClick={() => {
-                setImagemCarregada(false);
-                setImagemAtiva(idx);
-              }}
+              onClick={() => setImagemAtiva(idx)}
               className={`relative w-20 h-20 rounded-xl bg-[#F4F4F4] border-2 overflow-hidden shrink-0 transition-all cursor-pointer ${
                 imagemAtiva === idx
                   ? "border-[#0A0A0A] ring-2 ring-black/10 shadow-xs"
