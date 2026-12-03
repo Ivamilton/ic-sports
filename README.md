@@ -46,9 +46,9 @@ export const lojaConfig = {
 
 ---
 
-## 📊 2. Como Usar e Publicar a Planilha do Google Sheets (CSV)
+## 📊 2. Como Usar a Planilha do Google Sheets
 
-Você pode gerenciar todos os produtos e estoques diretamente pelo Google Sheets, sem precisar tocar no código!
+Você pode gerenciar todos os produtos e estoques diretamente pelo Google Sheets, sem precisar tocar no código. Configure as URLs CSV publicadas em `src/config/loja.ts` para identificar as abas e manter uma fonte alternativa de leitura.
 
 ### Estrutura das Colunas da Planilha (exatamente nesta ordem):
 1. `id` (ex: 1, 2, 3...)
@@ -76,7 +76,7 @@ Você pode gerenciar todos os produtos e estoques diretamente pelo Google Sheets
 ```typescript
 planilhaCsvUrl: "https://docs.google.com/spreadsheets/d/e/2PACX-SEU-LINK/pub?output=csv",
 ```
-* O catálogo atualizará automaticamente a cada 5 minutos (300 segundos de cache no servidor). Se o link estiver vazio ou offline, o site usa o arquivo [`src/data/products.json`](src/data/products.json).
+* O CSV é usado como fonte alternativa caso a API do Google Sheets não esteja disponível. Com a integração administrativa configurada abaixo, o catálogo lê a planilha diretamente e atualiza o cache em até 30 segundos. Se a leitura online falhar, o site tenta os CSVs e depois usa o arquivo [`src/data/products.json`](src/data/products.json).
 
 ---
 

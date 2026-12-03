@@ -312,7 +312,7 @@ async function carregarPlanilhaCsv(url: string, abaIndex: number): Promise<Produ
   }
 }
 
-async function carregarProdutosDaFonte(): Promise<Produto[]> {
+async function carregarProdutosDoCsv(): Promise<Produto[]> {
   const urls = [
     lojaConfig.planilhaCsvUrl,
     ...(lojaConfig.planilhasExtrasCsvUrls || []),
@@ -346,9 +346,23 @@ async function carregarProdutosDaFonte(): Promise<Produto[]> {
     .filter((p) => p.ativo);
 }
 
+async function carregarProdutosDaFonte(): Promise<Produto[]> {
+  try {
+    const { getAdminProducts } = await import("@/lib/googleSheetsAdmin");
+    const produtos = (await getAdminProducts())
+      .map((entry) => entry.produto)
+      .filter((produto) => produto.ativo);
+    ultimoCatalogoValido = produtos;
+    return produtos;
+  } catch (error) {
+    console.error("Falha ao carregar o catálogo diretamente da planilha; tentando os CSVs publicados.", error);
+    return carregarProdutosDoCsv();
+  }
+}
+
 export const getProdutos = unstable_cache(
   carregarProdutosDaFonte,
-  ["ic-sports-produtos-v3"],
+  ["ic-sports-produtos-v4"],
   { revalidate: 30, tags: [PRODUCTS_CACHE_TAG] }
 );
 
