@@ -82,7 +82,7 @@ planilhaCsvUrl: "https://docs.google.com/spreadsheets/d/e/2PACX-SEU-LINK/pub?out
 
 ## 🔐 3. Painel de Administração do Estoque
 
-Acesse `/admin` para consultar todas as camisas, pesquisar por time, filtrar modelos ativos/inativos e definir o estoque total de cada tamanho (inclusive `0`). As alterações são gravadas diretamente nas mesmas abas do Google Sheets usadas pelo catálogo.
+Acesse `/admin` para consultar todas as camisas, pesquisar e filtrar por status, time, liga, categoria ou nível de estoque. Também é possível definir o estoque total de cada tamanho (inclusive `0`). As alterações são gravadas diretamente nas mesmas abas do Google Sheets usadas pelo catálogo.
 
 Como o CSV publicado na web permite leitura, mas não escrita, o painel usa a API do Google Sheets no servidor:
 

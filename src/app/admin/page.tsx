@@ -14,9 +14,16 @@ import {
 } from "lucide-react";
 import type { Produto } from "@/lib/getProducts";
 
-type StatusFiltro = "todos" | "ativos" | "inativos" | "baixo";
+type StatusFiltro = "todos" | "ativos" | "inativos";
+type EstoqueFiltro = "todos" | "com" | "zerado" | "baixo";
 
 const LIMITE_ESTOQUE_BAIXO = 5;
+const CATEGORIAS: { valor: Produto["categoria"]; nome: string }[] = [
+  { valor: "torcedor", nome: "Torcedor" },
+  { valor: "jogador", nome: "Jogador" },
+  { valor: "retro", nome: "Retrô" },
+  { valor: "infantil", nome: "Infantil" },
+];
 
 async function respostaJson<T>(response: Response): Promise<T> {
   const data = await response.json() as T & { error?: string };
@@ -36,6 +43,10 @@ export default function AdminPage() {
   const [carregando, setCarregando] = useState(false);
   const [busca, setBusca] = useState("");
   const [statusFiltro, setStatusFiltro] = useState<StatusFiltro>("todos");
+  const [timeFiltro, setTimeFiltro] = useState("todos");
+  const [ligaFiltro, setLigaFiltro] = useState("todas");
+  const [categoriaFiltro, setCategoriaFiltro] = useState("todas");
+  const [estoqueFiltro, setEstoqueFiltro] = useState<EstoqueFiltro>("todos");
   const [quantidades, setQuantidades] = useState<Record<string, string>>({});
   const [salvando, setSalvando] = useState<string | null>(null);
   const [erro, setErro] = useState("");
@@ -84,6 +95,13 @@ export default function AdminPage() {
     estoqueBaixo: produtos.filter((produto) => produto.totalEstoque <= LIMITE_ESTOQUE_BAIXO).length,
   }), [produtos]);
 
+  const filtrosDisponiveis = useMemo(() => ({
+    times: Array.from(new Set(produtos.map((produto) => produto.time.trim()).filter(Boolean)))
+      .sort((a, b) => a.localeCompare(b, "pt-BR")),
+    ligas: Array.from(new Set(produtos.map((produto) => produto.liga.trim()).filter(Boolean)))
+      .sort((a, b) => a.localeCompare(b, "pt-BR")),
+  }), [produtos]);
+
   const produtosFiltrados = useMemo(() => {
     const termo = busca.trim().toLocaleLowerCase("pt-BR");
     return produtos.filter((produto) => {
@@ -94,11 +112,18 @@ export default function AdminPage() {
       const combinaStatus =
         statusFiltro === "todos" ||
         (statusFiltro === "ativos" && produto.ativo) ||
-        (statusFiltro === "inativos" && !produto.ativo) ||
-        (statusFiltro === "baixo" && produto.totalEstoque <= LIMITE_ESTOQUE_BAIXO);
-      return combinaBusca && combinaStatus;
+        (statusFiltro === "inativos" && !produto.ativo);
+      const combinaTime = timeFiltro === "todos" || produto.time.trim() === timeFiltro;
+      const combinaLiga = ligaFiltro === "todas" || produto.liga.trim() === ligaFiltro;
+      const combinaCategoria = categoriaFiltro === "todas" || produto.categoria === categoriaFiltro;
+      const combinaEstoque =
+        estoqueFiltro === "todos" ||
+        (estoqueFiltro === "com" && produto.totalEstoque > 0) ||
+        (estoqueFiltro === "zerado" && produto.totalEstoque === 0) ||
+        (estoqueFiltro === "baixo" && produto.totalEstoque <= LIMITE_ESTOQUE_BAIXO);
+      return combinaBusca && combinaStatus && combinaTime && combinaLiga && combinaCategoria && combinaEstoque;
     });
-  }, [busca, produtos, statusFiltro]);
+  }, [busca, produtos, statusFiltro, timeFiltro, ligaFiltro, categoriaFiltro, estoqueFiltro]);
 
   async function entrar(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -271,29 +296,77 @@ export default function AdminPage() {
         )}
 
         <section className="space-y-4">
-          <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-            <div className="relative w-full sm:max-w-sm">
-              <Search size={16} className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-[#737373]" aria-hidden="true" />
-              <input
-                type="search"
-                aria-label="Buscar camisa ou time"
-                placeholder="Buscar camisa ou time..."
-                value={busca}
-                onChange={(event) => setBusca(event.target.value)}
-                className="w-full rounded-xl border border-[#D4D4D4] bg-white py-3 pl-10 pr-4 text-sm outline-none transition focus:border-[#0A0A0A] focus:ring-4 focus:ring-black/5"
-              />
-            </div>
-            <label className="sr-only" htmlFor="status-filter">Filtrar estoque</label>
+          <div className="relative w-full">
+            <Search size={16} className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-[#737373]" aria-hidden="true" />
+            <input
+              type="search"
+              aria-label="Buscar camisa ou time"
+              placeholder="Buscar camisa ou time..."
+              value={busca}
+              onChange={(event) => setBusca(event.target.value)}
+              className="w-full rounded-xl border border-[#D4D4D4] bg-white py-3 pl-10 pr-4 text-sm outline-none transition focus:border-[#0A0A0A] focus:ring-4 focus:ring-black/5"
+            />
+          </div>
+
+          <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 xl:grid-cols-5">
+            <label className="sr-only" htmlFor="status-filter">Filtrar por status</label>
             <select
               id="status-filter"
               value={statusFiltro}
               onChange={(event) => setStatusFiltro(event.target.value as StatusFiltro)}
-              className="w-full rounded-xl border border-[#D4D4D4] bg-white px-3 py-3 text-sm font-semibold text-[#262626] outline-none focus:border-[#0A0A0A] sm:w-auto"
+              className="w-full rounded-xl border border-[#D4D4D4] bg-white px-3 py-3 text-xs font-semibold text-[#262626] outline-none focus:border-[#0A0A0A]"
             >
-              <option value="todos">Todos os modelos</option>
+              <option value="todos">Todos os status</option>
               <option value="ativos">Ativos na loja</option>
               <option value="inativos">Inativos</option>
-              <option value="baixo">Estoque baixo</option>
+            </select>
+
+            <label className="sr-only" htmlFor="team-filter">Filtrar por time</label>
+            <select
+              id="team-filter"
+              value={timeFiltro}
+              onChange={(event) => setTimeFiltro(event.target.value)}
+              className="w-full rounded-xl border border-[#D4D4D4] bg-white px-3 py-3 text-xs font-semibold text-[#262626] outline-none focus:border-[#0A0A0A]"
+            >
+              <option value="todos">Todos os times</option>
+              {filtrosDisponiveis.times.map((time) => <option key={time} value={time}>{time}</option>)}
+            </select>
+
+            <label className="sr-only" htmlFor="league-filter">Filtrar por liga</label>
+            <select
+              id="league-filter"
+              value={ligaFiltro}
+              onChange={(event) => setLigaFiltro(event.target.value)}
+              className="w-full rounded-xl border border-[#D4D4D4] bg-white px-3 py-3 text-xs font-semibold text-[#262626] outline-none focus:border-[#0A0A0A]"
+            >
+              <option value="todas">Todas as ligas</option>
+              {filtrosDisponiveis.ligas.map((liga) => <option key={liga} value={liga}>{liga}</option>)}
+            </select>
+
+            <label className="sr-only" htmlFor="category-filter">Filtrar por categoria</label>
+            <select
+              id="category-filter"
+              value={categoriaFiltro}
+              onChange={(event) => setCategoriaFiltro(event.target.value)}
+              className="w-full rounded-xl border border-[#D4D4D4] bg-white px-3 py-3 text-xs font-semibold text-[#262626] outline-none focus:border-[#0A0A0A]"
+            >
+              <option value="todas">Todas as categorias</option>
+              {CATEGORIAS.map((categoria) => (
+                <option key={categoria.valor} value={categoria.valor}>{categoria.nome}</option>
+              ))}
+            </select>
+
+            <label className="sr-only" htmlFor="stock-filter">Filtrar por quantidade em estoque</label>
+            <select
+              id="stock-filter"
+              value={estoqueFiltro}
+              onChange={(event) => setEstoqueFiltro(event.target.value as EstoqueFiltro)}
+              className="w-full rounded-xl border border-[#D4D4D4] bg-white px-3 py-3 text-xs font-semibold text-[#262626] outline-none focus:border-[#0A0A0A]"
+            >
+              <option value="todos">Qualquer estoque</option>
+              <option value="com">Com estoque</option>
+              <option value="zerado">Estoque zerado</option>
+              <option value="baixo">Estoque baixo (até 5)</option>
             </select>
           </div>
 
