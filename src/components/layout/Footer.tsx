@@ -35,10 +35,10 @@ export function Footer() {
           {/* Coluna 1: Marca & Apresentação */}
           <div className="space-y-4">
             <div className="flex w-fit flex-col items-center">
-              <Crown size={15} className="text-white" aria-hidden="true" />
               <span className="font-athletic text-3xl font-black italic tracking-wider text-white uppercase leading-none whitespace-nowrap">
                 IF
               </span>
+              <Crown size={15} className="text-white" aria-hidden="true" />
               <span className="text-[10px] font-black uppercase tracking-[0.25em] text-[#A3A3A3] mt-1 leading-none whitespace-nowrap">
                 MODA ESPORTIVA
               </span>

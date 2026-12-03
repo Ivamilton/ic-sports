@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
   <circle cx="256" cy="256" r="246" fill="#050505" stroke="#fff" stroke-width="12" />
-  <path d="m166 116-25-49 66 29 49-46 49 46 66-29-25 49z" fill="#fff" />
-  <text x="256" y="278" fill="#fff" font-family="Georgia,serif" font-size="168" font-weight="700" text-anchor="middle">IF</text>
-  <text x="256" y="366" fill="#fff" font-family="Arial,sans-serif" font-size="27" font-weight="700" letter-spacing="3" text-anchor="middle">MODA ESPORTIVA</text>
+  <text x="256" y="194" fill="#fff" font-family="Georgia,serif" font-size="168" font-weight="700" text-anchor="middle">IF</text>
+  <path d="m166 311-25-49 66 29 49-46 49 46 66-29-25 49z" fill="#fff" />
+  <text x="256" y="390" fill="#fff" font-family="Arial,sans-serif" font-size="27" font-weight="700" letter-spacing="3" text-anchor="middle">MODA ESPORTIVA</text>
 </svg>

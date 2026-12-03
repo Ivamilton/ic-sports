@@ -87,10 +87,10 @@ export function Header() {
               className="flex flex-col items-center group focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-black rounded-lg py-1 px-1"
               aria-label="IF Moda Esportiva - Página inicial"
             >
-              <Crown size={12} className="text-[#0A0A0A]" aria-hidden="true" />
               <span className="font-athletic text-2xl sm:text-3xl lg:text-4xl font-black italic tracking-wider text-[#0A0A0A] uppercase transition-transform group-hover:scale-102 leading-none whitespace-nowrap">
                 IF
               </span>
+              <Crown size={12} className="text-[#0A0A0A]" aria-hidden="true" />
               <span className="text-[9px] sm:text-[10px] font-black uppercase tracking-[0.25em] text-[#737373] group-hover:text-[#0A0A0A] transition-colors leading-none mt-[1px] whitespace-nowrap">
                 MODA ESPORTIVA
               </span>
