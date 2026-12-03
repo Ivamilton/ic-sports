@@ -232,12 +232,12 @@ export async function updateAdminProduct(input: {
     if (!size || !found.produto.tamanhos_disponiveis.includes(size)) {
       throw new AdminDataError("Selecione um tamanho válido para esta camisa.");
     }
-    if (!Number.isInteger(quantity) || !quantity || quantity < 1 || quantity > 10000) {
-      throw new AdminDataError("A quantidade deve ser um número inteiro entre 1 e 10.000.");
+    if (typeof quantity !== "number" || !Number.isInteger(quantity) || quantity < 0 || quantity > 10000) {
+      throw new AdminDataError("A quantidade deve ser um número inteiro entre 0 e 10.000.");
     }
 
     const estoque = { ...found.produto.quantidade_em_estoque_por_tamanho };
-    estoque[size] = (estoque[size] || 0) + quantity;
+    estoque[size] = quantity;
     const serialized = found.produto.tamanhos_disponiveis
       .map((tamanho) => `${tamanho}:${estoque[tamanho] || 0}`)
       .join(",");

@@ -52,10 +52,10 @@ export async function POST(request: Request) {
     typeof body.size !== "string" ||
     typeof body.quantity !== "number" ||
     !Number.isInteger(body.quantity) ||
-    body.quantity < 1 ||
+    body.quantity < 0 ||
     body.quantity > 10000
   )) {
-    return NextResponse.json({ error: "Informe um tamanho e uma quantidade válida (1 a 10.000)." }, { status: 400 });
+    return NextResponse.json({ error: "Informe um tamanho e uma quantidade válida (0 a 10.000)." }, { status: 400 });
   }
   if (body.action === "active" && typeof body.active !== "boolean") {
     return NextResponse.json({ error: "Informe se a camisa deve ficar ativa." }, { status: 400 });

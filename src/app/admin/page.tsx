@@ -7,7 +7,6 @@ import {
   Check,
   LogOut,
   Package,
-  Plus,
   Search,
   ShieldCheck,
   Shirt,
@@ -49,6 +48,7 @@ export default function AdminPage() {
       const response = await fetch("/api/admin/produtos", { cache: "no-store" });
       const data = await respostaJson<Produto[]>(response);
       setProdutos(data);
+      setQuantidades({});
     } catch (error) {
       setErro(error instanceof Error ? error.message : "Não foi possível carregar o estoque.");
     } finally {
@@ -366,10 +366,17 @@ export default function AdminPage() {
                     <h3 className="mb-3 text-[10px] font-black uppercase tracking-[0.16em] text-[#737373]">
                       Estoque por tamanho
                     </h3>
+                    <p className="mb-3 text-xs text-[#737373]">Informe o total disponível; use 0 para zerar o tamanho.</p>
                     <div className="grid grid-cols-2 gap-2 sm:grid-cols-3 lg:grid-cols-5">
                       {produto.tamanhos_disponiveis.map((tamanho) => {
                         const chave = `${produto.id}-${tamanho}`;
                         const quantidadeAtual = produto.quantidade_em_estoque_por_tamanho[tamanho] || 0;
+                        const quantidadeDigitada = quantidades[chave] ?? String(quantidadeAtual);
+                        const quantidadeDesejada = Number(quantidadeDigitada);
+                        const quantidadeValida = quantidadeDigitada.trim() !== "" &&
+                          Number.isInteger(quantidadeDesejada) &&
+                          quantidadeDesejada >= 0 &&
+                          quantidadeDesejada <= 10000;
                         return (
                           <div key={tamanho} className="rounded-xl border border-[#E7E7E7] bg-white p-3">
                             <div className="flex items-center justify-between gap-2">
@@ -380,30 +387,30 @@ export default function AdminPage() {
                             </div>
                             <div className="mt-2 flex gap-1.5">
                               <input
-                                aria-label={`Unidades para adicionar ao tamanho ${tamanho} de ${produto.nome}`}
+                                aria-label={`Estoque do tamanho ${tamanho} de ${produto.nome}`}
                                 type="number"
-                                min="1"
+                                min="0"
                                 max="10000"
                                 inputMode="numeric"
                                 disabled={salvando === produto.id}
-                                value={quantidades[chave] ?? "1"}
+                                value={quantidadeDigitada}
                                 onChange={(event) => setQuantidades((current) => ({ ...current, [chave]: event.target.value }))}
                                 className="min-w-0 w-full rounded-lg border border-[#D4D4D4] px-2 py-2 text-center text-xs font-semibold outline-none focus:border-[#0A0A0A]"
                               />
                               <button
                                 type="button"
-                                aria-label={`Adicionar unidades ao tamanho ${tamanho}`}
-                                title="Adicionar estoque"
-                                disabled={salvando === produto.id || !Number(quantidades[chave] ?? "1")}
+                                aria-label={`Salvar estoque do tamanho ${tamanho}`}
+                                title="Salvar estoque"
+                                disabled={salvando === produto.id || !quantidadeValida || quantidadeDesejada === quantidadeAtual}
                                 onClick={() => void atualizar({
                                   productId: produto.id,
                                   action: "stock",
                                   size: tamanho,
-                                  quantity: Number(quantidades[chave] ?? "1"),
+                                  quantity: quantidadeDesejada,
                                 }, produto.id)}
                                 className="inline-flex h-9 w-10 shrink-0 items-center justify-center rounded-lg bg-[#0A0A0A] text-white transition hover:bg-[#D10000] disabled:opacity-40"
                               >
-                                <Plus size={16} aria-hidden="true" />
+                                <Check size={16} aria-hidden="true" />
                               </button>
                             </div>
                           </div>
