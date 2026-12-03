@@ -14,7 +14,10 @@ export async function GET(request: Request) {
 
   try {
     const entries = await getAdminProducts();
-    return NextResponse.json(entries.map((entry) => entry.produto), {
+    return NextResponse.json(entries.map((entry) => ({
+      ...entry.produto,
+      planilha: entry.title,
+    })), {
       headers: { "Cache-Control": "no-store" },
     });
   } catch (error) {

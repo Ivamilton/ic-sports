@@ -16,6 +16,7 @@ import type { Produto } from "@/lib/getProducts";
 
 type StatusFiltro = "todos" | "ativos" | "inativos";
 type EstoqueFiltro = "todos" | "com" | "zerado" | "baixo";
+type ProdutoAdmin = Produto & { planilha: string };
 
 const LIMITE_ESTOQUE_BAIXO = 5;
 const CATEGORIAS: { valor: Produto["categoria"]; nome: string }[] = [
@@ -39,10 +40,11 @@ export default function AdminPage() {
   const [verificandoSessao, setVerificandoSessao] = useState(true);
   const [autenticado, setAutenticado] = useState(false);
   const [senha, setSenha] = useState("");
-  const [produtos, setProdutos] = useState<Produto[]>([]);
+  const [produtos, setProdutos] = useState<ProdutoAdmin[]>([]);
   const [carregando, setCarregando] = useState(false);
   const [inativandoTodas, setInativandoTodas] = useState(false);
   const [busca, setBusca] = useState("");
+  const [planilhaFiltro, setPlanilhaFiltro] = useState("todas");
   const [statusFiltro, setStatusFiltro] = useState<StatusFiltro>("todos");
   const [timeFiltro, setTimeFiltro] = useState("todos");
   const [ligaFiltro, setLigaFiltro] = useState("todas");
@@ -58,7 +60,7 @@ export default function AdminPage() {
     setErro("");
     try {
       const response = await fetch("/api/admin/produtos", { cache: "no-store" });
-      const data = await respostaJson<Produto[]>(response);
+      const data = await respostaJson<ProdutoAdmin[]>(response);
       setProdutos(data);
       setQuantidades({});
     } catch (error) {
@@ -97,6 +99,8 @@ export default function AdminPage() {
   }), [produtos]);
 
   const filtrosDisponiveis = useMemo(() => ({
+    planilhas: Array.from(new Set(produtos.map((produto) => produto.planilha.trim()).filter(Boolean)))
+      .sort((a, b) => a.localeCompare(b, "pt-BR")),
     times: Array.from(new Set(produtos.map((produto) => produto.time.trim()).filter(Boolean)))
       .sort((a, b) => a.localeCompare(b, "pt-BR")),
     ligas: Array.from(new Set(produtos.map((produto) => produto.liga.trim()).filter(Boolean)))
@@ -110,6 +114,7 @@ export default function AdminPage() {
         produto.nome.toLocaleLowerCase("pt-BR").includes(termo) ||
         produto.time.toLocaleLowerCase("pt-BR").includes(termo) ||
         produto.liga.toLocaleLowerCase("pt-BR").includes(termo);
+      const combinaPlanilha = planilhaFiltro === "todas" || produto.planilha === planilhaFiltro;
       const combinaStatus =
         statusFiltro === "todos" ||
         (statusFiltro === "ativos" && produto.ativo) ||
@@ -122,9 +127,9 @@ export default function AdminPage() {
         (estoqueFiltro === "com" && produto.totalEstoque > 0) ||
         (estoqueFiltro === "zerado" && produto.totalEstoque === 0) ||
         (estoqueFiltro === "baixo" && produto.totalEstoque <= LIMITE_ESTOQUE_BAIXO);
-      return combinaBusca && combinaStatus && combinaTime && combinaLiga && combinaCategoria && combinaEstoque;
+      return combinaBusca && combinaPlanilha && combinaStatus && combinaTime && combinaLiga && combinaCategoria && combinaEstoque;
     });
-  }, [busca, produtos, statusFiltro, timeFiltro, ligaFiltro, categoriaFiltro, estoqueFiltro]);
+  }, [busca, produtos, planilhaFiltro, statusFiltro, timeFiltro, ligaFiltro, categoriaFiltro, estoqueFiltro]);
 
   async function entrar(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -341,7 +346,18 @@ export default function AdminPage() {
             />
           </div>
 
-          <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 xl:grid-cols-5">
+          <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 xl:grid-cols-6">
+            <label className="sr-only" htmlFor="sheet-filter">Filtrar por planilha</label>
+            <select
+              id="sheet-filter"
+              value={planilhaFiltro}
+              onChange={(event) => setPlanilhaFiltro(event.target.value)}
+              className="w-full rounded-xl border border-[#D4D4D4] bg-white px-3 py-3 text-xs font-semibold text-[#262626] outline-none focus:border-[#0A0A0A]"
+            >
+              <option value="todas">Todas as planilhas</option>
+              {filtrosDisponiveis.planilhas.map((planilha) => <option key={planilha} value={planilha}>{planilha}</option>)}
+            </select>
+
             <label className="sr-only" htmlFor="status-filter">Filtrar por status</label>
             <select
               id="status-filter"
