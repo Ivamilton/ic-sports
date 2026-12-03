@@ -134,7 +134,7 @@ function lerCampoTexto(p: RawProdutoRow, ...chaves: string[]): string {
   return "";
 }
 
-function mapearProdutoRaw(p: RawProdutoRow, index: number = 0, prefixoId: string = ""): Produto {
+export function mapearProdutoRaw(p: RawProdutoRow, index: number = 0, prefixoId: string = ""): Produto {
   const rawNome = lerCampoTexto(p, "nome", "Nome", "titulo", "Titulo", "produto", "Produto") || "Camisa";
   const baseId = lerCampoTexto(p, "id", "ID", "Id") || String(index + 1);
   const rawId = prefixoId ? `${prefixoId}-${baseId}` : String(baseId);

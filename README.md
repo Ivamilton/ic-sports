@@ -80,14 +80,38 @@ planilhaCsvUrl: "https://docs.google.com/spreadsheets/d/e/2PACX-SEU-LINK/pub?out
 
 ---
 
-## 🖼️ 3. Como Trocar a Logo e as Imagens
+## 🔐 3. Painel de Administração do Estoque
+
+Acesse `/admin` para consultar todas as camisas, pesquisar por time, filtrar modelos ativos/inativos e adicionar unidades por tamanho. As alterações são gravadas diretamente nas mesmas abas do Google Sheets usadas pelo catálogo.
+
+Como o CSV publicado na web permite leitura, mas não escrita, o painel usa a API do Google Sheets no servidor:
+
+1. No Google Cloud, habilite a **Google Sheets API** e crie uma conta de serviço.
+2. Compartilhe a planilha com o e-mail da conta de serviço e dê permissão de **Editor**.
+3. Configure estas variáveis no `.env.local` (desenvolvimento) e também no ambiente do deploy:
+
+```env
+ADMIN_PASSWORD=uma-senha-forte-com-pelo-menos-12-caracteres
+ADMIN_SESSION_SECRET=uma-chave-aleatoria-com-pelo-menos-32-caracteres
+GOOGLE_SERVICE_ACCOUNT_EMAIL=conta-de-servico@projeto.iam.gserviceaccount.com
+GOOGLE_SERVICE_ACCOUNT_PRIVATE_KEY="-----BEGIN PRIVATE KEY-----\nSUA_CHAVE\n-----END PRIVATE KEY-----\n"
+GOOGLE_SHEETS_SPREADSHEET_ID=ID_DA_PLANILHA_EDITAVEL
+```
+
+O `GOOGLE_SHEETS_SPREADSHEET_ID` é o trecho da URL **editável** da planilha entre `/spreadsheets/d/` e `/edit` (não é o ID do link CSV publicado). Exemplo: em `https://docs.google.com/spreadsheets/d/1AbC...XyZ/edit#gid=0`, copie apenas `1AbC...XyZ`. Mantenha as credenciais apenas em variáveis de ambiente; não as coloque no código nem as compartilhe.
+
+Gere uma chave de sessão aleatória com `node -e "console.log(require('node:crypto').randomBytes(32).toString('base64url'))"`. A sessão do painel expira após 12 horas. Depois de configurar, abra `/admin` e entre com `ADMIN_PASSWORD`.
+
+---
+
+## 🖼️ 4. Como Trocar a Logo e as Imagens
 
 * **Logo**: Salve a sua logo oficial como arquivo PNG de fundo transparente com o nome `logo.png` na pasta [`public/logo.png`](public/).
 * Se não houver arquivo `logo.png`, o site exibe o logotipo estilizado em tipografia bold e itálica nas cores da marca.
 
 ---
 
-## 🏷️ 4. Como Alterar os Banners de Promoção ("Pague 3 Leve 5")
+## 🏷️ 5. Como Alterar os Banners de Promoção ("Pague 3 Leve 5")
 
 Os banners rotativos da página inicial podem ser modificados a qualquer momento no arquivo [`src/data/promos.json`](src/data/promos.json):
 
@@ -108,7 +132,7 @@ Os banners rotativos da página inicial podem ser modificados a qualquer momento
 
 ---
 
-## 🎨 5. Paleta de Cores e Tipografia
+## 🎨 6. Paleta de Cores e Tipografia
 
 * **Vermelho de destaque**: `#D10000`
 * **Preto**: `#0A0A0A`
@@ -118,7 +142,7 @@ Os banners rotativos da página inicial podem ser modificados a qualquer momento
 
 ---
 
-## 🚢 6. Como Publicar na Vercel (Deploy)
+## 🚢 7. Como Publicar na Vercel (Deploy)
 
 1. Crie uma conta gratuita em [vercel.com](https://vercel.com).
 2. Suba o projeto para um repositório no seu GitHub.
