@@ -26,6 +26,8 @@ export interface Produto {
   descricao: string;
 }
 
+export const PRODUCTS_CACHE_TAG = "ic-sports-produtos";
+
 function normalizarSlug(texto: string): string {
   return texto
     .toLowerCase()
@@ -282,7 +284,7 @@ async function carregarPlanilhaCsv(url: string, abaIndex: number): Promise<Produ
   try {
     const res = await fetch(url, {
       cache: "force-cache",
-      next: { revalidate: 30 },
+      next: { revalidate: 30, tags: [PRODUCTS_CACHE_TAG] },
     });
     if (!res.ok) {
       console.warn(`Falha HTTP (${res.status}) ao ler planilha ${abaIndex + 1}.`);
@@ -327,7 +329,7 @@ async function carregarProdutosDaFonte(): Promise<Produto[]> {
     const abasValidas = resultados.filter((r): r is Produto[] => r !== null);
     if (abasValidas.length > 0) {
       const produtos = abasValidas.flat();
-      if (produtos.length > 0) {
+      if (produtos.length > 0 || abasValidas.length === resultados.length) {
         ultimoCatalogoValido = produtos;
         return produtos;
       }
@@ -347,7 +349,7 @@ async function carregarProdutosDaFonte(): Promise<Produto[]> {
 export const getProdutos = unstable_cache(
   carregarProdutosDaFonte,
   ["ic-sports-produtos-v3"],
-  { revalidate: 30 }
+  { revalidate: 30, tags: [PRODUCTS_CACHE_TAG] }
 );
 
 export const getProdutoPorSlug = cache(async (slug: string): Promise<Produto | null> => {

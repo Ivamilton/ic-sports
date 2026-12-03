@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { hasAdminSession, isSameOriginRequest } from "@/lib/adminAuth";
 import { AdminDataError, getAdminProducts, updateAdminProduct } from "@/lib/googleSheetsAdmin";
+import { revalidateCatalog } from "@/lib/revalidateCatalog";
 
 export const dynamic = "force-dynamic";
 
@@ -69,6 +70,7 @@ export async function POST(request: Request) {
       quantity: typeof body.quantity === "number" ? body.quantity : undefined,
       active: typeof body.active === "boolean" ? body.active : undefined,
     });
+    revalidateCatalog();
     return NextResponse.json({ updated: true });
   } catch (error) {
     if (error instanceof AdminDataError) {

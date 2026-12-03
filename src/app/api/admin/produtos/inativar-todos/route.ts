@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { hasAdminSession, isSameOriginRequest } from "@/lib/adminAuth";
 import { deactivateAllAdminProducts } from "@/lib/googleSheetsAdmin";
+import { revalidateCatalog } from "@/lib/revalidateCatalog";
 
 export const dynamic = "force-dynamic";
 
@@ -14,6 +15,7 @@ export async function POST(request: Request) {
 
   try {
     const inativadas = await deactivateAllAdminProducts();
+    revalidateCatalog();
     return NextResponse.json({ inativadas });
   } catch (error) {
     const message = error instanceof Error ? error.message : "Não foi possível inativar as camisas.";
