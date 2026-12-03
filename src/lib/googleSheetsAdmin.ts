@@ -189,20 +189,24 @@ function quoteSheetTitle(title: string) {
   return `'${title.replace(/'/g, "''")}'`;
 }
 
+function spreadsheetColumn(index: number) {
+  let column = "";
+  let current = index + 1;
+  while (current > 0) {
+    const remainder = (current - 1) % 26;
+    column = String.fromCharCode(65 + remainder) + column;
+    current = Math.floor((current - 1) / 26);
+  }
+  return column;
+}
+
 async function writeCell(product: AdminProduct, header: string, value: string) {
   const columnIndex = product.headers.findIndex(
     (candidate) => candidate.trim().toLowerCase() === header.toLowerCase()
   );
   if (columnIndex < 0) throw new Error(`A coluna "${header}" não existe na planilha.`);
 
-  let column = "";
-  let index = columnIndex + 1;
-  while (index > 0) {
-    const remainder = (index - 1) % 26;
-    column = String.fromCharCode(65 + remainder) + column;
-    index = Math.floor((index - 1) / 26);
-  }
-
+  const column = spreadsheetColumn(columnIndex);
   const range = encodeURIComponent(`${quoteSheetTitle(product.title)}!${column}${product.rowNumber}`);
   const url = `https://sheets.googleapis.com/v4/spreadsheets/${product.spreadsheetId}/values/${range}?valueInputOption=USER_ENTERED`;
   await googleFetch(url, {
@@ -210,6 +214,44 @@ async function writeCell(product: AdminProduct, header: string, value: string) {
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify({ range: `${quoteSheetTitle(product.title)}!${column}${product.rowNumber}`, majorDimension: "ROWS", values: [[value]] }),
   });
+}
+
+export async function deactivateAllAdminProducts() {
+  const activeProducts = (await getAdminProducts()).filter((entry) => entry.produto.ativo);
+  const updatesBySpreadsheet = new Map<string, {
+    spreadsheetId: string;
+    data: { range: string; majorDimension: "ROWS"; values: string[][] }[];
+  }>();
+
+  for (const entry of activeProducts) {
+    const activeColumnIndex = entry.headers.findIndex(
+      (header) => header.trim().toLowerCase() === "ativo"
+    );
+    if (activeColumnIndex < 0) throw new Error('A coluna "ativo" não existe na planilha.');
+
+    const update = updatesBySpreadsheet.get(entry.spreadsheetId) || {
+      spreadsheetId: entry.spreadsheetId,
+      data: [],
+    };
+    const column = spreadsheetColumn(activeColumnIndex);
+    update.data.push({
+      range: `${quoteSheetTitle(entry.title)}!${column}${entry.rowNumber}`,
+      majorDimension: "ROWS",
+      values: [["nao"]],
+    });
+    updatesBySpreadsheet.set(entry.spreadsheetId, update);
+  }
+
+  await Promise.all(Array.from(updatesBySpreadsheet.values()).map(async ({ spreadsheetId, data }) => {
+    const url = `https://sheets.googleapis.com/v4/spreadsheets/${spreadsheetId}/values:batchUpdate`;
+    await googleFetch(url, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ valueInputOption: "USER_ENTERED", data }),
+    });
+  }));
+
+  return activeProducts.length;
 }
 
 export async function updateAdminProduct(input: {

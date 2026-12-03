@@ -41,6 +41,7 @@ export default function AdminPage() {
   const [senha, setSenha] = useState("");
   const [produtos, setProdutos] = useState<Produto[]>([]);
   const [carregando, setCarregando] = useState(false);
+  const [inativandoTodas, setInativandoTodas] = useState(false);
   const [busca, setBusca] = useState("");
   const [statusFiltro, setStatusFiltro] = useState<StatusFiltro>("todos");
   const [timeFiltro, setTimeFiltro] = useState("todos");
@@ -151,6 +152,27 @@ export default function AdminPage() {
     setSucesso("");
   }
 
+  async function inativarTodas() {
+    const confirmado = window.confirm(
+      "Inativar todas as camisas ativas da planilha? Elas sairão do catálogo público, mas o estoque será mantido. A ação vale para todos os produtos, mesmo fora dos filtros."
+    );
+    if (!confirmado) return;
+
+    setInativandoTodas(true);
+    setErro("");
+    setSucesso("");
+    try {
+      const response = await fetch("/api/admin/produtos/inativar-todos", { method: "POST" });
+      const result = await respostaJson<{ inativadas: number }>(response);
+      await carregarProdutos();
+      setSucesso(`${result.inativadas} camisas inativadas.`);
+    } catch (error) {
+      setErro(error instanceof Error ? error.message : "Não foi possível inativar as camisas.");
+    } finally {
+      setInativandoTodas(false);
+    }
+  }
+
   async function atualizar(payload: {
     productId: string;
     action: "stock" | "active";
@@ -258,15 +280,26 @@ export default function AdminPage() {
               Veja as unidades por tamanho e atualize o catálogo direto da planilha.
             </p>
           </div>
-          <button
-            type="button"
-            onClick={() => void carregarProdutos()}
-            disabled={carregando}
-            className="inline-flex w-fit items-center gap-2 rounded-xl border border-[#D4D4D4] bg-white px-4 py-2.5 text-xs font-bold uppercase tracking-wider text-[#262626] transition hover:border-[#0A0A0A] disabled:opacity-50"
-          >
-            <Package size={15} aria-hidden="true" />
-            Atualizar lista
-          </button>
+          <div className="flex flex-col gap-2 sm:flex-row">
+            <button
+              type="button"
+              onClick={inativarTodas}
+              disabled={resumo.ativos === 0 || inativandoTodas || carregando}
+              className="inline-flex w-fit items-center justify-center gap-2 rounded-xl border border-red-200 bg-red-50 px-4 py-2.5 text-xs font-bold uppercase tracking-wider text-[#B00000] transition hover:bg-red-100 disabled:opacity-50"
+            >
+              <X size={15} aria-hidden="true" />
+              {inativandoTodas ? "Inativando..." : "Inativar todas"}
+            </button>
+            <button
+              type="button"
+              onClick={() => void carregarProdutos()}
+              disabled={carregando || inativandoTodas}
+              className="inline-flex w-fit items-center gap-2 rounded-xl border border-[#D4D4D4] bg-white px-4 py-2.5 text-xs font-bold uppercase tracking-wider text-[#262626] transition hover:border-[#0A0A0A] disabled:opacity-50"
+            >
+              <Package size={15} aria-hidden="true" />
+              Atualizar lista
+            </button>
+          </div>
         </header>
 
         <section aria-label="Resumo do estoque" className="grid grid-cols-2 gap-3 lg:grid-cols-4">
