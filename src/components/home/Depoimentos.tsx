@@ -13,7 +13,7 @@ export function Depoimentos() {
             Clientes Satisfeitos
           </h2>
           <p className="text-sm text-[#737373]">
-            Mais de 1.500 mantos entregues na cidade e região. Veja o que diz quem já pediu na IF Legacy.
+            Mais de 1.500 mantos entregues na cidade e região. Veja o que diz quem já pediu na IF Moda Esportiva.
           </p>
         </div>
 

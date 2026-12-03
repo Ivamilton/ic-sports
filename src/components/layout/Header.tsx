@@ -81,17 +81,17 @@ export function Header() {
               <Menu size={26} aria-hidden="true" />
             </button>
 
-            {/* Marca em Texto: IF LEGACY com MODA ESPORTIVA coladinho */}
+            {/* Marca em texto: IF MODA com ESPORTIVA abaixo */}
             <Link
               href="/"
               className="flex flex-col group focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-black rounded-lg py-1 px-1"
-              aria-label="IF Legacy Moda Esportiva - Página inicial"
+              aria-label="IF Moda Esportiva - Página inicial"
             >
               <span className="font-athletic text-2xl sm:text-3xl lg:text-4xl font-black italic tracking-wider text-[#0A0A0A] uppercase transition-transform group-hover:scale-102 leading-none whitespace-nowrap">
-                IF LEGACY
+                IF MODA
               </span>
               <span className="text-[9px] sm:text-[10px] font-black uppercase tracking-[0.25em] text-[#737373] group-hover:text-[#0A0A0A] transition-colors leading-none mt-[1px] whitespace-nowrap">
-                MODA ESPORTIVA
+                ESPORTIVA
               </span>
             </Link>
           </div>
@@ -238,7 +238,7 @@ export function Header() {
               href={whatsappUrl}
               target="_blank"
               rel="noopener noreferrer"
-              aria-label="Falar com a IF Legacy no WhatsApp"
+              aria-label="Falar com a IF Moda Esportiva no WhatsApp"
               className="sm:hidden h-10 w-10 flex items-center justify-center rounded-xl bg-[#0A0A0A] text-white shadow-xs focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-black"
             >
               <MessageCircleMore size={19} className="text-[#25D366]" aria-hidden="true" />

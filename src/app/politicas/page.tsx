@@ -66,7 +66,7 @@ export default function PoliticasPage() {
             </p>
             <ul className="list-disc pl-5 space-y-2">
               <li>
-                <strong>Defeito de Fabricação:</strong> Troca imediata e gratuita garantida pela IF Legacy. O prazo para solicitação é de até <strong>7 dias corridos</strong> após o recebimento.
+                <strong>Defeito de Fabricação:</strong> Troca imediata e gratuita garantida pela IF Moda Esportiva. O prazo para solicitação é de até <strong>7 dias corridos</strong> após o recebimento.
               </li>
               <li>
                 <strong>Troca por Tamanho:</strong> Realizamos a troca caso o tamanho escolhido não fique adequado, desde que o produto esteja sem marcas de uso, com etiquetas intactas e na embalagem original.

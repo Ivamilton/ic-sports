@@ -1,5 +1,5 @@
 export const lojaConfig = {
-  nomeLoja: "IF Legacy",
+  nomeLoja: "IF Moda Esportiva",
   subtitulo: "Moda Esportiva",
   responsavel: "Ítalo Cauan",
   // Coloque o número do WhatsApp da loja (apenas números com DDI + DDD)

@@ -106,8 +106,7 @@ Gere uma chave de sessão aleatória com `node -e "console.log(require('node:cry
 
 ## 🖼️ 4. Como Trocar a Logo e as Imagens
 
-* **Logo**: Salve a sua logo oficial como arquivo PNG de fundo transparente com o nome `logo.png` na pasta [`public/logo.png`](public/).
-* Se não houver arquivo `logo.png`, o site exibe o logotipo estilizado em tipografia bold e itálica nas cores da marca.
+* **Logo da aba do navegador**: O site usa o arquivo [`public/logo-if-moda.svg`](public/logo-if-moda.svg). Substitua esse arquivo para atualizar o ícone da marca.
 
 ---
 

@@ -4,7 +4,7 @@ import { gerarLinkWhatsAppGeral } from "@/lib/whatsapp";
 import { lojaConfig } from "@/config/loja";
 
 export function HeroBanner() {
-  const whatsappUrl = gerarLinkWhatsAppGeral("Olá, Ítalo! Gostaria de consultar os modelos disponíveis no catálogo da IF Legacy.");
+  const whatsappUrl = gerarLinkWhatsAppGeral("Olá, Ítalo! Gostaria de consultar os modelos disponíveis no catálogo da IF Moda Esportiva.");
 
   return (
     <section className="relative overflow-hidden bg-[#0A0A0A] text-white border-b border-[#262626]">

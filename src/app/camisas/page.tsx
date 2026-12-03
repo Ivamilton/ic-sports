@@ -4,8 +4,8 @@ import { CatalogoView } from "@/components/catalogo/CatalogoView";
 import { Metadata } from "next";
 
 export const metadata: Metadata = {
-  title: "Catálogo Completo de Camisas de Futebol — IF Legacy",
-  description: "Navegue por todas as camisas nacionais, internacionais, retrô e infantis disponíveis na IF Legacy.",
+  title: "Catálogo Completo de Camisas de Futebol — IF Moda Esportiva",
+  description: "Navegue por todas as camisas nacionais, internacionais, retrô e infantis disponíveis na IF Moda Esportiva.",
 };
 
 export default async function CamisasPage() {

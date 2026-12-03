@@ -42,7 +42,7 @@ export function gerarLinkWhatsAppCarrinho(itens: ItemPedidoCarrinho[]): string {
   const total = itens.reduce((acc, item) => acc + item.preco * item.quantidade, 0);
 
   if (itens.length === 0) {
-    return `https://wa.me/${numero}?text=${encodeURIComponent("Ola! Gostaria de consultar o catalogo da IF Legacy.")}`;
+    return `https://wa.me/${numero}?text=${encodeURIComponent("Ola! Gostaria de consultar o catalogo da IF Moda Esportiva.")}`;
   }
 
   const linhasItens = itens
@@ -53,7 +53,7 @@ export function gerarLinkWhatsAppCarrinho(itens: ItemPedidoCarrinho[]): string {
     .join("\n");
 
   const mensagem =
-    `Ola! Gostaria de finalizar o meu pedido na *IF Legacy - Moda Esportiva*:\n\n` +
+    `Ola! Gostaria de finalizar o meu pedido na *IF Moda Esportiva*:\n\n` +
     `*ITENS DO PEDIDO:*\n${linhasItens}\n\n` +
     `*VALOR TOTAL:* ${formatarBRL(total)}\n\n` +
     `Por favor, como combinamos a entrega e o pagamento?`;
@@ -62,7 +62,7 @@ export function gerarLinkWhatsAppCarrinho(itens: ItemPedidoCarrinho[]): string {
 }
 
 export function gerarLinkWhatsAppGeral(
-  assunto = "Ola! Gostaria de tirar duvidas sobre as camisas da IF Legacy."
+  assunto = "Ola! Gostaria de tirar duvidas sobre as camisas da IF Moda Esportiva."
 ): string {
   const numero = lojaConfig.whatsapp.replace(/\D/g, "");
   return `https://wa.me/${numero}?text=${encodeURIComponent(assunto)}`;

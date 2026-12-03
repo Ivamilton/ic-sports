@@ -36,21 +36,21 @@ export function Footer() {
           <div className="space-y-4">
             <div className="flex flex-col">
               <span className="font-athletic text-3xl font-black italic tracking-wider text-white uppercase leading-none whitespace-nowrap">
-                IF LEGACY
+                IF MODA
               </span>
               <span className="text-[10px] font-black uppercase tracking-[0.25em] text-[#A3A3A3] mt-1 leading-none whitespace-nowrap">
-                MODA ESPORTIVA
+                ESPORTIVA
               </span>
             </div>
             <p className="text-sm text-[#A3A3A3] leading-relaxed">
-              O catálogo oficial de mantos de futebol da <strong className="text-white">IF Legacy</strong>. Qualidade padrão oficial, atendimento direto no WhatsApp e entrega rápida para sua cidade e região.
+              O catálogo oficial de mantos de futebol da <strong className="text-white">IF Moda Esportiva</strong>. Qualidade padrão oficial, atendimento direto no WhatsApp e entrega rápida para sua cidade e região.
             </p>
             <div className="flex items-center gap-3 pt-2">
               <a
                 href={whatsappUrl}
                 target="_blank"
                 rel="noopener noreferrer"
-                aria-label="WhatsApp da IF Legacy"
+                aria-label="WhatsApp da IF Moda Esportiva"
                 className="w-10 h-10 rounded-full bg-[#1A1A1A] hover:bg-[#262626] text-white flex items-center justify-center transition-colors"
               >
                 <MessageCircle size={18} className="text-[#25D366]" aria-hidden="true" />
@@ -59,7 +59,7 @@ export function Footer() {
                 href={instagramUrl}
                 target="_blank"
                 rel="noopener noreferrer"
-                aria-label="Instagram da IF Legacy"
+                aria-label="Instagram da IF Moda Esportiva"
                 className="w-10 h-10 rounded-full bg-[#1A1A1A] hover:bg-[#262626] text-white flex items-center justify-center transition-colors"
               >
                 <InstagramIcon size={18} />
@@ -136,7 +136,7 @@ export function Footer() {
 
         {/* Rodapé Inferior */}
         <div className="pt-8 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-[#737373]">
-          <p>© {new Date().getFullYear()} IF Legacy · Todos os direitos reservados.</p>
+          <p>© {new Date().getFullYear()} IF Moda Esportiva · Todos os direitos reservados.</p>
           <p className="flex items-center gap-1.5">
             <span>Responsável comercial:</span>
             <strong className="text-white">{lojaConfig.responsavel}</strong>

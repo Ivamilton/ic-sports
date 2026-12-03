@@ -17,12 +17,12 @@ export const viewport: Viewport = {
 };
 
 export const metadata: Metadata = {
-  title: "IF Legacy | Loja Oficial",
+  title: "IF Moda Esportiva | Loja Oficial",
   description: `Catálogo de camisas de time da ${lojaConfig.nomeLoja}. Modelos Torcedor, Jogador e Retrô com pedido direto no WhatsApp com ${lojaConfig.responsavel}.`,
-  keywords: ["camisas de time", "camisas de futebol", "manto", "IF Legacy", "futebol", "camisa de time whatsapp"],
+  keywords: ["camisas de time", "camisas de futebol", "manto", "IF Moda Esportiva", "futebol", "camisa de time whatsapp"],
   authors: [{ name: lojaConfig.responsavel }],
   icons: {
-    icon: "/logo.png?v=1",
+    icon: "/logo-if-moda.svg?v=1",
   },
   openGraph: {
     title: `${lojaConfig.nomeLoja} — Mantos e Camisas de Futebol`,

@@ -221,7 +221,7 @@ export default function AdminPage() {
           <div className="mb-8 flex h-14 w-14 items-center justify-center rounded-2xl bg-[#0A0A0A] text-white">
             <ShieldCheck size={27} aria-hidden="true" />
           </div>
-          <p className="text-xs font-black uppercase tracking-[0.2em] text-[#D10000]">IF Legacy · gestão</p>
+          <p className="text-xs font-black uppercase tracking-[0.2em] text-[#D10000]">IF Moda Esportiva · gestão</p>
           <h1 className="font-athletic mt-2 text-4xl uppercase tracking-wide text-[#0A0A0A]">Área do administrador</h1>
           <p className="mt-2 text-sm leading-6 text-[#737373]">
             Entre para consultar e atualizar o estoque das camisas.
@@ -263,7 +263,7 @@ export default function AdminPage() {
         <div className="mx-auto flex max-w-7xl items-center justify-between gap-4 px-4 py-3 sm:px-6">
           <div className="flex items-center gap-2 text-[11px] font-bold uppercase tracking-[0.16em] sm:text-xs">
             <ShieldCheck size={16} className="text-[#D10000]" aria-hidden="true" />
-            Painel seguro · IF Legacy
+            Painel seguro · IF Moda Esportiva
           </div>
           <button
             type="button"
