@@ -3,7 +3,7 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { Menu, Search, MessageCircleMore, PackageCheck, ShoppingBag } from "lucide-react";
+import { Menu, Search, MessageCircleMore, PackageCheck, ShoppingBag, Crown } from "lucide-react";
 import { MobileDrawer } from "@/components/layout/MobileDrawer";
 import { gerarLinkWhatsAppGeral } from "@/lib/whatsapp";
 import { useCart } from "@/context/CartContext";
@@ -81,17 +81,18 @@ export function Header() {
               <Menu size={26} aria-hidden="true" />
             </button>
 
-            {/* Marca em texto: IF MODA com ESPORTIVA abaixo */}
+            {/* Marca: coroa, monograma IF e nome da loja */}
             <Link
               href="/"
-              className="flex flex-col group focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-black rounded-lg py-1 px-1"
+              className="flex flex-col items-center group focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-black rounded-lg py-1 px-1"
               aria-label="IF Moda Esportiva - Página inicial"
             >
+              <Crown size={12} className="text-[#0A0A0A]" aria-hidden="true" />
               <span className="font-athletic text-2xl sm:text-3xl lg:text-4xl font-black italic tracking-wider text-[#0A0A0A] uppercase transition-transform group-hover:scale-102 leading-none whitespace-nowrap">
-                IF MODA
+                IF
               </span>
               <span className="text-[9px] sm:text-[10px] font-black uppercase tracking-[0.25em] text-[#737373] group-hover:text-[#0A0A0A] transition-colors leading-none mt-[1px] whitespace-nowrap">
-                ESPORTIVA
+                MODA ESPORTIVA
               </span>
             </Link>
           </div>

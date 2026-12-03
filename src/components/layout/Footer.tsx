@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { MessageCircle, Clock, ShieldCheck, Truck } from "lucide-react";
+import { MessageCircle, Clock, ShieldCheck, Truck, Crown } from "lucide-react";
 import { lojaConfig } from "@/config/loja";
 import { gerarLinkWhatsAppGeral } from "@/lib/whatsapp";
 
@@ -34,12 +34,13 @@ export function Footer() {
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-10 pb-12 border-b border-[#262626]">
           {/* Coluna 1: Marca & Apresentação */}
           <div className="space-y-4">
-            <div className="flex flex-col">
+            <div className="flex w-fit flex-col items-center">
+              <Crown size={15} className="text-white" aria-hidden="true" />
               <span className="font-athletic text-3xl font-black italic tracking-wider text-white uppercase leading-none whitespace-nowrap">
-                IF MODA
+                IF
               </span>
               <span className="text-[10px] font-black uppercase tracking-[0.25em] text-[#A3A3A3] mt-1 leading-none whitespace-nowrap">
-                ESPORTIVA
+                MODA ESPORTIVA
               </span>
             </div>
             <p className="text-sm text-[#A3A3A3] leading-relaxed">
