@@ -30,5 +30,7 @@ export const lojaConfig = {
   planilhasExtrasCsvUrls: [
     // Fornecedor vet
     "https://docs.google.com/spreadsheets/d/e/2PACX-1vRyxkPoVi_ZiiQlNpPceclmqsnuNy-wroeYmfrKX2KAyyxv-sOnA7_gmHf1b5JmJUwDctg_WG2j3Xxq/pub?gid=379838324&single=true&output=csv",
+    // Linha Nacional
+    "https://docs.google.com/spreadsheets/d/e/2PACX-1vRyxkPoVi_ZiiQlNpPceclmqsnuNy-wroeYmfrKX2KAyyxv-sOnA7_gmHf1b5JmJUwDctg_WG2j3Xxq/pub?gid=648763426&single=true&output=csv",
   ],
 };
