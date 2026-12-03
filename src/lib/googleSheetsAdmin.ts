@@ -40,7 +40,18 @@ let tokenExpiresAt = 0;
 
 function getServiceAccount() {
   const clientEmail = process.env.GOOGLE_SERVICE_ACCOUNT_EMAIL;
-  const privateKey = process.env.GOOGLE_SERVICE_ACCOUNT_PRIVATE_KEY?.replace(/\\n/g, "\n");
+  let privateKey = process.env.GOOGLE_SERVICE_ACCOUNT_PRIVATE_KEY?.trim();
+  if (
+    privateKey &&
+    ((privateKey.startsWith('"') && privateKey.endsWith('"')) ||
+      (privateKey.startsWith("'") && privateKey.endsWith("'")))
+  ) {
+    privateKey = privateKey.slice(1, -1);
+  }
+  privateKey = privateKey
+    ?.replace(/\\\\n/g, "\\n")
+    .replace(/\\n/g, "\n")
+    .replace(/\r/g, "");
   if (!clientEmail || !privateKey) {
     throw new Error("Configure GOOGLE_SERVICE_ACCOUNT_EMAIL e GOOGLE_SERVICE_ACCOUNT_PRIVATE_KEY.");
   }
