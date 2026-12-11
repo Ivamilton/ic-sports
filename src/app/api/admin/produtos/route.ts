@@ -39,6 +39,7 @@ export async function POST(request: Request) {
     size?: unknown;
     quantity?: unknown;
     active?: unknown;
+    price?: unknown;
   };
   try {
     body = await request.json();
@@ -49,7 +50,7 @@ export async function POST(request: Request) {
   if (typeof body.productId !== "string" || !body.productId.trim()) {
     return NextResponse.json({ error: "Informe a camisa que deseja atualizar." }, { status: 400 });
   }
-  if (body.action !== "stock" && body.action !== "active") {
+  if (body.action !== "stock" && body.action !== "active" && body.action !== "price") {
     return NextResponse.json({ error: "Ação de estoque inválida." }, { status: 400 });
   }
   if (body.action === "stock" && (
@@ -64,6 +65,14 @@ export async function POST(request: Request) {
   if (body.action === "active" && typeof body.active !== "boolean") {
     return NextResponse.json({ error: "Informe se a camisa deve ficar ativa." }, { status: 400 });
   }
+  if (body.action === "price" && (
+    typeof body.price !== "number" ||
+    !Number.isFinite(body.price) ||
+    body.price <= 0 ||
+    body.price > 1000000
+  )) {
+    return NextResponse.json({ error: "Informe um preço maior que zero e menor que R$ 1.000.000." }, { status: 400 });
+  }
 
   try {
     await updateAdminProduct({
@@ -72,6 +81,7 @@ export async function POST(request: Request) {
       size: typeof body.size === "string" ? body.size : undefined,
       quantity: typeof body.quantity === "number" ? body.quantity : undefined,
       active: typeof body.active === "boolean" ? body.active : undefined,
+      price: typeof body.price === "number" ? body.price : undefined,
     });
     revalidateCatalog();
     return NextResponse.json({ updated: true });

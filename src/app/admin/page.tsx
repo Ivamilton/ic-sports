@@ -51,6 +51,7 @@ export default function AdminPage() {
   const [categoriaFiltro, setCategoriaFiltro] = useState("todas");
   const [estoqueFiltro, setEstoqueFiltro] = useState<EstoqueFiltro>("todos");
   const [quantidades, setQuantidades] = useState<Record<string, string>>({});
+  const [precos, setPrecos] = useState<Record<string, string>>({});
   const [salvando, setSalvando] = useState<string | null>(null);
   const [erro, setErro] = useState("");
   const [sucesso, setSucesso] = useState("");
@@ -63,6 +64,7 @@ export default function AdminPage() {
       const data = await respostaJson<ProdutoAdmin[]>(response);
       setProdutos(data);
       setQuantidades({});
+      setPrecos({});
     } catch (error) {
       setErro(error instanceof Error ? error.message : "Não foi possível carregar o estoque.");
     } finally {
@@ -180,10 +182,11 @@ export default function AdminPage() {
 
   async function atualizar(payload: {
     productId: string;
-    action: "stock" | "active";
+    action: "stock" | "active" | "price";
     size?: string;
     quantity?: number;
     active?: boolean;
+    price?: number;
   }, chave: string) {
     setSalvando(chave);
     setErro("");
@@ -195,7 +198,12 @@ export default function AdminPage() {
         body: JSON.stringify(payload),
       }));
       await carregarProdutos();
-      setSucesso(payload.action === "stock" ? "Estoque atualizado na planilha." : "Status da camisa atualizado.");
+      const mensagem = payload.action === "stock"
+        ? "Estoque atualizado na planilha."
+        : payload.action === "price"
+          ? "Preço atualizado na planilha."
+          : "Status da camisa atualizado.";
+      setSucesso(mensagem);
     } catch (error) {
       setErro(error instanceof Error ? error.message : "Não foi possível salvar a alteração.");
     } finally {
@@ -282,7 +290,7 @@ export default function AdminPage() {
             <p className="text-xs font-black uppercase tracking-[0.2em] text-[#D10000]">Estoque da loja</p>
             <h1 className="font-athletic mt-1 text-5xl uppercase tracking-wide text-[#0A0A0A] sm:text-6xl">Administração</h1>
             <p className="mt-2 max-w-xl text-sm leading-6 text-[#737373]">
-              Veja as unidades por tamanho e atualize o catálogo direto da planilha.
+              Veja o estoque, ajuste preços e atualize o catálogo direto da planilha.
             </p>
           </div>
           <div className="flex flex-col gap-2 sm:flex-row">
@@ -431,7 +439,12 @@ export default function AdminPage() {
             </div>
           ) : (
             <div className="space-y-4">
-              {produtosFiltrados.map((produto) => (
+              {produtosFiltrados.map((produto) => {
+                const precoEditado = precos[produto.id] ?? String(produto.preco);
+                const precoNumerico = Number(precoEditado.replace(",", "."));
+                const precoValido = Number.isFinite(precoNumerico) && precoNumerico > 0 && precoNumerico <= 1000000;
+
+                return (
                 <article key={produto.id} className="overflow-hidden rounded-2xl border border-[#E1E1E1] bg-white shadow-sm">
                   <div className="flex flex-col gap-4 p-4 sm:flex-row sm:items-start sm:p-5">
                     <div className="flex min-w-0 flex-1 items-start gap-3">
@@ -461,7 +474,7 @@ export default function AdminPage() {
                         <h2 className="mt-2 text-sm font-extrabold leading-5 text-[#0A0A0A] sm:text-base">{produto.nome}</h2>
                         <p className="mt-1 text-xs text-[#737373]">{produto.time} · {produto.liga || produto.categoria}</p>
                         <p className="mt-1 text-xs font-bold text-[#404040]">
-                          {formatarPreco(produto.preco_promocional || produto.preco)} · {produto.totalEstoque} un.
+                          {formatarPreco(produto.preco)}{produto.preco_promocional ? ` · Promoção ${formatarPreco(produto.preco_promocional)}` : ""} · {produto.totalEstoque} un.
                         </p>
                       </div>
                     </div>
@@ -485,6 +498,38 @@ export default function AdminPage() {
                   </div>
 
                   <div className="border-t border-[#EEEEEE] bg-[#FCFCFC] px-4 py-4 sm:px-5">
+                    <h3 className="mb-3 text-[10px] font-black uppercase tracking-[0.16em] text-[#737373]">
+                      Preço da camisa
+                    </h3>
+                    <p className="mb-3 text-xs text-[#737373]">Digite o valor em reais; pode usar vírgula ou ponto nos centavos.</p>
+                    <div className="mb-5 flex max-w-sm gap-2">
+                      <label className="sr-only" htmlFor={`price-${produto.id}`}>Preço de {produto.nome}</label>
+                      <input
+                        id={`price-${produto.id}`}
+                        type="text"
+                        inputMode="decimal"
+                        aria-label={`Preço de ${produto.nome}`}
+                        disabled={salvando === produto.id}
+                        value={precoEditado}
+                        onChange={(event) => setPrecos((current) => ({ ...current, [produto.id]: event.target.value }))}
+                        className="min-w-0 w-full rounded-lg border border-[#D4D4D4] bg-white px-3 py-2 text-sm font-semibold outline-none focus:border-[#0A0A0A]"
+                      />
+                      <button
+                        type="button"
+                        aria-label={`Salvar preço de ${produto.nome}`}
+                        title="Salvar preço"
+                        disabled={salvando === produto.id || !precoValido || precoNumerico === produto.preco}
+                        onClick={() => void atualizar({
+                          productId: produto.id,
+                          action: "price",
+                          price: precoNumerico,
+                        }, produto.id)}
+                        className="inline-flex h-10 w-11 shrink-0 items-center justify-center rounded-lg bg-[#0A0A0A] text-white transition hover:bg-[#D10000] disabled:opacity-40"
+                      >
+                        <Check size={16} aria-hidden="true" />
+                      </button>
+                    </div>
+
                     <h3 className="mb-3 text-[10px] font-black uppercase tracking-[0.16em] text-[#737373]">
                       Estoque por tamanho
                     </h3>
@@ -541,7 +586,8 @@ export default function AdminPage() {
                     </div>
                   </div>
                 </article>
-              ))}
+                );
+              })}
             </div>
           )}
         </section>

@@ -200,7 +200,7 @@ function spreadsheetColumn(index: number) {
   return column;
 }
 
-async function writeCell(product: AdminProduct, header: string, value: string) {
+async function writeCell(product: AdminProduct, header: string, value: string | number) {
   const columnIndex = product.headers.findIndex(
     (candidate) => candidate.trim().toLowerCase() === header.toLowerCase()
   );
@@ -256,10 +256,11 @@ export async function deactivateAllAdminProducts() {
 
 export async function updateAdminProduct(input: {
   productId: string;
-  action: "stock" | "active";
+  action: "stock" | "active" | "price";
   size?: string;
   quantity?: number;
   active?: boolean;
+  price?: number;
 }) {
   const products = await getAdminProducts();
   const found = products.find((entry) => entry.produto.id === input.productId);
@@ -268,6 +269,11 @@ export async function updateAdminProduct(input: {
   if (input.action === "active") {
     if (typeof input.active !== "boolean") throw new AdminDataError("Informe se a camisa deve ficar ativa.");
     await writeCell(found, "ativo", input.active ? "sim" : "nao");
+  } else if (input.action === "price") {
+    if (typeof input.price !== "number" || !Number.isFinite(input.price) || input.price <= 0 || input.price > 1000000) {
+      throw new AdminDataError("O preço deve ser maior que zero e menor que R$ 1.000.000.");
+    }
+    await writeCell(found, "preco", input.price);
   } else {
     const size = input.size?.trim().toUpperCase();
     const quantity = input.quantity;
